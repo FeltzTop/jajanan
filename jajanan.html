@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajah Jajanan Sehat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF1D6; --cream2:#FBE3B0; --orange:#E8642C; --dark:#B8431A; --yellow:#F7C948;
+  --brown:#5A2D14; --green:#5FA33A; --greenD:#3E7D22; --red:#D9534F; --redD:#A83632;
+  --grey:#8A7A60; --ph:#EFE6D4; --phLine:#B9A98C;
+  --display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --body:'Poppins','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#2b1708;overflow:hidden;font-family:var(--body);color:var(--brown);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid #1f6feb;outline-offset:3px}
+
+/* Panggung tetap 1280x720, diskalakan oleh JS agar pas di layar apa pun */
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--cream);overflow:hidden}
+.screen{position:absolute;inset:0;background:var(--cream);display:none;overflow:hidden}
+.screen.active{display:block}
+.screen::before,.screen::after{content:"";position:absolute;border-radius:50%;background:var(--cream2);z-index:0}
+.screen::before{width:520px;height:520px;left:-160px;bottom:-230px}
+.screen::after{width:460px;height:460px;right:-190px;top:-220px}
+.wrap{position:absolute;inset:0;z-index:1}
+.abs{position:absolute}
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:64px;padding:0 36px;border-radius:999px;background:var(--orange);color:#fff;border:4px solid var(--dark);font:800 28px/1 var(--display);transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(2px)}
+.btn.yellow{background:var(--yellow);color:var(--brown)}
+.btn.sm{height:56px;min-width:150px;padding:0 20px;font-size:20px}
+.btn.green{background:var(--green);border-color:var(--greenD)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+.topbar{position:absolute;left:32px;right:32px;top:28px;display:grid;grid-template-columns:150px 1fr 150px;gap:20px;align-items:center;z-index:2}
+.topbar .btn.sm{margin-top:4px}
+.tpill{justify-self:center;max-width:760px;height:64px;padding:0 40px;display:flex;align-items:center;background:var(--orange);color:#fff;border:4px solid var(--dark);border-radius:999px;font:800 28px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.tpill.long{font-size:22px}
+
+.ph{display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;background:var(--ph);border:3px dashed var(--phLine);border-radius:16px;color:var(--grey);font:500 16px/1.3 var(--body)}
+.bubble{background:#fff;border:5px solid var(--orange);border-radius:32px;padding:16px 24px}
+.card{background:#fff;border:6px solid var(--orange);border-radius:36px}
+h2.disp{font:800 40px/1.2 var(--display);color:var(--orange)}
+
+/* Splash */
+#s-splash .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#s-splash h1{font:800 72px/1 var(--display);color:var(--orange);margin-top:18px}
+#s-splash p{font:500 20px var(--body);color:var(--grey)}
+.loadbar{width:500px;height:28px;margin-top:40px;background:#fff;border:4px solid var(--dark);border-radius:14px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:var(--orange);border-radius:10px}
+#s-splash.active .loadbar i{animation:load 1.5s ease-out forwards}
+@keyframes load{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#s-splash.active .loadbar i{animation:none;width:100%}}
+
+/* Home */
+.home-title{font:800 88px/92px var(--display);color:var(--orange)}
+
+/* Login */
+.loginbox{padding:36px 60px}
+.loginbox input{width:100%;height:76px;border-radius:38px;border:4px solid var(--orange);background:#FFF6E4;padding:0 32px;font:500 28px var(--body);color:var(--brown);margin:28px 0 30px}
+.loginbox input::placeholder{color:var(--phLine)}
+
+/* Menu */
+.menu-card{position:absolute;top:230px;width:260px;height:330px;background:var(--cream2);border:6px solid var(--dark);border-radius:40px;display:flex;flex-direction:column;align-items:center;gap:30px;padding-top:34px;transition:transform .12s}
+.menu-card:hover{transform:translateY(-4px)}
+.menu-card .btn{pointer-events:none;height:68px;font-size:28px;padding:0 24px}
+
+/* Materi */
+.chip-n{font:500 18px var(--body);color:var(--grey);text-align:center}
+.card ul{list-style:none;margin-top:6px}
+.card li{position:relative;padding-left:26px;font:500 24px/36px var(--body)}
+.card li::before{content:"•";position:absolute;left:6px}
+.card p.body{font:500 24px/36px var(--body)}
+
+/* Kuis */
+.opt{position:absolute;left:60px;width:1160px;min-height:80px;display:flex;align-items:center;gap:20px;padding:10px 28px 10px 20px;background:#fff;border:5px solid var(--orange);border-radius:40px;text-align:left;font:500 19px/26px var(--body);color:var(--brown);transition:background .15s}
+.opt .let{flex:none;width:48px;height:48px;border-radius:50%;background:var(--orange);color:#fff;font:800 26px/48px var(--display);text-align:center}
+.opt:not([disabled]):hover{background:#FFF6E4}
+.opt.ok{background:var(--green);border-color:var(--greenD);color:#fff}
+.opt.ok .let{background:#fff;color:var(--greenD)}
+.opt.bad{background:var(--red);border-color:var(--redD);color:#fff}
+.opt.bad .let{background:#fff;color:var(--redD)}
+.opt[disabled]{cursor:default}
+.badge{position:absolute;height:44px;padding:0 24px;display:flex;align-items:center;border-radius:999px;border:3px solid var(--dark);font:800 22px var(--display);background:var(--yellow);color:var(--brown)}
+.badge.ok{background:var(--green);border-color:var(--greenD);color:#fff}
+.badge.bad{background:var(--red);border-color:var(--redD);color:#fff}
+.why{position:absolute;left:60px;width:1000px;padding:14px 30px;background:#fff;border:4px solid var(--orange);border-radius:24px;font:500 18px/26px var(--body)}
+
+/* Hasil */
+.score{font:800 96px/1 var(--display);color:var(--dark);text-align:center}
+
+/* Pasangkan */
+.qcard{position:absolute;left:60px;width:520px;height:72px;display:flex;align-items:center;padding:0 18px;border:3px solid var(--brown);border-radius:24px;font:800 20px/26px var(--display)}
+.slot{position:absolute;left:620px;width:600px;height:72px;display:flex;align-items:center;justify-content:center;border:4px dashed var(--phLine);border-radius:24px;background:#FFF8EA;color:var(--phLine);font:500 18px var(--body);transition:background .15s}
+.slot.hover{background:#FFE9C2;border-color:var(--orange)}
+.slot.filled{border:4px solid var(--greenD);background:var(--green);color:#fff;font:800 22px var(--display)}
+.slot.wrong{animation:shake .35s}
+.chip{width:220px;height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;background:#fff;border:4px solid var(--orange);border-radius:24px;color:var(--dark);font:800 18px/22px var(--display);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.sel{background:#FFF1D6;border-color:var(--dark);box-shadow:0 0 0 4px var(--yellow)}
+.chip.used{visibility:hidden}
+.chip.dragging{opacity:.35}
+.chip.ghost{position:fixed;opacity:.95;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:999;cursor:grabbing}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tray{position:absolute;left:60px;top:566px;display:flex;gap:16px}
+.hint{position:absolute;left:60px;width:1160px;top:524px;text-align:center;font:600 18px var(--body)}
+.donebox{position:absolute;left:0;right:0;top:536px;display:none;flex-direction:column;align-items:center;gap:18px}
+.donebox .banner{width:780px;height:70px;display:flex;align-items:center;justify-content:center;background:var(--green);border:4px solid var(--greenD);border-radius:999px;color:#fff;font:800 30px var(--display)}
+
+#rotate{display:none;position:fixed;left:0;right:0;top:0;z-index:1000;padding:10px 16px;background:var(--yellow);color:var(--brown);font:600 14px/1.4 var(--body);text-align:center}
+@media (orientation:portrait){#rotate{display:block}}
+</style>
+</head>
+<body>
+<div id="rotate">Putar ponsel ke mode landscape agar tampilan lebih besar.</div>
+
+<div id="stage">
+
+  <!-- 01 Splash -->
+  <section class="screen" id="s-splash"><div class="wrap">
+    <div class="ph" style="width:300px;height:200px;border-radius:32px">LOGO
+(menyusul)</div>
+    <h1>JELAJAH JAJANAN SEHAT</h1>
+    <p>Belajar mengenal jajanan sehat dan bahaya pangan</p>
+    <div class="loadbar"><i></i></div>
+  </div></section>
+
+  <!-- 02 Home -->
+  <section class="screen" id="s-home"><div class="wrap">
+    <div class="ph abs" style="left:90px;top:110px;width:360px;height:500px;border-radius:32px;font-size:20px">KARAKTER
+MASKOT</div>
+    <h1 class="home-title abs" style="left:540px;top:90px;width:640px">JELAJAH<br>JAJANAN<br>SEHAT</h1>
+    <button class="btn abs" style="left:560px;top:460px;width:300px;height:96px;font-size:44px" data-go="login">▶ MULAI</button>
+  </div></section>
+
+  <!-- 03 Login -->
+  <section class="screen" id="s-login"><div class="wrap">
+    <button class="btn yellow sm abs" style="left:32px;top:32px" data-go="home">Keluar</button>
+    <div class="ph abs" style="left:90px;top:130px;width:340px;height:480px;border-radius:32px;font-size:20px">KARAKTER
+MASKOT</div>
+    <form class="card loginbox abs" id="loginForm" style="left:560px;top:170px;width:640px;height:380px" autocomplete="off">
+      <h2 class="disp" style="text-align:center">Halo! Siapa namamu?</h2>
+      <input id="nameInput" type="text" maxlength="20" placeholder="Nama" aria-label="Nama" value="Nabila">
+      <div style="text-align:center"><button class="btn" type="submit" style="width:300px;height:84px;font-size:40px">LOGIN</button></div>
+    </form>
+  </div></section>
+
+  <!-- 04 Menu -->
+  <section class="screen" id="s-menu"><div class="wrap">
+    <button class="btn yellow sm abs" style="left:32px;top:32px" data-go="login">Keluar</button>
+    <div class="btn abs" style="left:230px;top:34px;width:300px;height:52px;font-size:20px;background:#fff;color:var(--brown);border:3px solid var(--orange)">Hai, <span id="menuName"></span></div>
+    <div class="tpill abs" style="left:410px;top:110px;width:460px;height:76px;justify-content:center;font-size:44px">Menu</div>
+    <button class="menu-card" style="left:190px" data-go="info"><div class="ph" style="width:160px;height:160px;border-radius:28px">IKON</div><span class="btn">INFORMASI</span></button>
+    <button class="menu-card" style="left:510px" data-go="intro"><div class="ph" style="width:160px;height:160px;border-radius:28px">IKON</div><span class="btn">MATERI</span></button>
+    <button class="menu-card" style="left:830px" data-go="game"><div class="ph" style="width:160px;height:160px;border-radius:28px">IKON</div><span class="btn">GAME</span></button>
+  </div></section>
+
+  <!-- 05 Informasi -->
+  <section class="screen" id="s-info"><div class="wrap">
+    <div class="topbar" data-title="Informasi"></div>
+    <div class="card abs" style="left:140px;top:130px;width:1000px;height:540px;padding:40px">
+      <p style="font:500 22px/34px var(--body)">Aplikasi ini membantu kamu belajar tentang jajanan sehat dan bahaya pangan lewat 20 pasang kartu pertanyaan dan jawaban.</p>
+      <p style="font:500 22px/34px var(--body);margin-top:34px">Yang akan kamu pelajari:</p>
+      <ul style="list-style:none;font:500 22px/34px var(--body)">
+        <li>•&nbsp; Pengertian dan jenis-jenis jajanan</li>
+        <li>•&nbsp; Bahaya fisik, biologi, dan kimia dalam jajanan</li>
+        <li>•&nbsp; Mengenal formalin, methanil yellow, dan rodhamin B</li>
+        <li>•&nbsp; Dampak jajanan tidak sehat dan tips memilih jajanan sehat</li>
+      </ul>
+      <p style="font:500 22px/34px var(--body);margin-top:34px">Selamat belajar!</p>
+      <p class="abs" style="left:40px;bottom:28px;font:400 15px var(--body);color:var(--grey)">Gambar pada soal perbandingan A/B akan dilengkapi kemudian.</p>
+    </div>
+  </div></section>
+
+  <!-- 06 Materi: pengantar -->
+  <section class="screen" id="s-intro"><div class="wrap">
+    <div class="topbar" data-title="Materi"></div>
+    <div class="ph abs" style="left:90px;top:250px;width:300px;height:400px;border-radius:32px;font-size:20px">KARAKTER
+MASKOT</div>
+    <div class="bubble abs" style="left:420px;top:200px;width:700px;height:200px;padding:36px 40px">
+      <h2 class="disp" style="font-size:44px;line-height:60px">Tahukah kamu?<br>Apa itu jajanan sehat?</h2>
+    </div>
+    <button class="btn abs" style="left:470px;top:470px;width:340px;height:88px;font-size:34px" data-go="topik">MULAI BELAJAR</button>
+  </div></section>
+
+  <!-- 07 Materi: daftar topik -->
+  <section class="screen" id="s-topik"><div class="wrap">
+    <div class="topbar" data-title="Pilih topik"></div>
+    <div id="topikGrid"></div>
+  </div></section>
+
+  <!-- 08 Materi: isi (dibuat oleh JS) -->
+  <section class="screen" id="s-materi"><div class="wrap" id="materiBody"></div></section>
+
+  <!-- 09 Menu game -->
+  <section class="screen" id="s-game"><div class="wrap">
+    <div class="topbar" data-title="Game"></div>
+    <button class="menu-card" style="left:200px;top:190px;width:380px;height:400px" data-go="kuis">
+      <div class="ph" style="width:200px;height:200px;border-radius:28px">IKON</div>
+      <span class="btn" style="width:340px">KUIS</span>
+      <span style="font:500 16px var(--body);width:320px;text-align:center;margin-top:-8px">Jawab pertanyaan seputar jajanan sehat</span>
+    </button>
+    <button class="menu-card" style="left:650px;top:190px;width:380px;height:400px" data-go="pilah">
+      <div class="ph" style="width:200px;height:200px;border-radius:28px">IKON</div>
+      <span class="btn" style="width:340px;font-size:26px">PILAH MAKANAN</span>
+      <span style="font:500 16px var(--body);width:320px;text-align:center;margin-top:-8px">Pilah jajanan sehat dan tidak sehat</span>
+    </button>
+  </div></section>
+
+  <!-- 10 Kuis (dibuat oleh JS) -->
+  <section class="screen" id="s-kuis"><div class="wrap" id="kuisBody"></div></section>
+
+  <!-- 11 Hasil kuis -->
+  <section class="screen" id="s-hasil"><div class="wrap">
+    <div class="topbar" data-title="Hasil kuis" data-noback="1"></div>
+    <div class="ph abs" style="left:110px;top:130px;width:320px;height:480px;border-radius:32px;font-size:20px">KARAKTER
+MASKOT</div>
+    <div class="card abs" style="left:520px;top:150px;width:640px;height:400px;padding:36px 40px">
+      <h2 class="disp" style="font-size:48px;text-align:center">Hebat, <span id="hasilName"></span>!</h2>
+      <p style="font:500 24px var(--body);text-align:center;margin-top:14px">Skor kamu</p>
+      <div class="score" id="hasilScore">0 / 20</div>
+      <p id="hasilMsg" style="font:500 18px var(--body);text-align:center;margin-top:6px"></p>
+      <div style="display:flex;gap:40px;justify-content:center;margin-top:20px">
+        <button class="btn" style="font-size:26px;height:64px;width:240px;padding:0" data-go="kuis">Main Lagi</button>
+        <button class="btn yellow" style="font-size:26px;height:64px;width:240px;padding:0" data-go="menu">Ke Menu</button>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 12 Pasangkan kartu (dibuat oleh JS) -->
+  <section class="screen" id="s-pilah"><div class="wrap" id="pilahBody"></div></section>
+
+</div>
+
+<script>
+/* Data dari PHP */
+const MATERI = [{"t":"Pengertian jajanan","q":"Apa itu jajanan?","intro":"Jajanan itu makanan atau minuman yang dijual di depan sekolah, di kantin, dipinggir jalan atau di tempat keramaian lainnya","list":[],"ab":null,"why":null},{"t":"Jenis jajanan","q":"Apa aja sih jenis-jenis jajanan?","intro":"Jajanan itu ada 4 jenis loh…","list":["Yang pertama makanan utama","Kedua snack","Ketiga minuman","Keempat buah-buahan"],"ab":null,"why":null},{"t":"Jenis bahaya dalam jajanan","q":"Apa aja sih jenis bahaya di dalam jajanan?","intro":"Ternyata, dalam jajanan terdapat 3 bahaya loh…","list":["Pertama bahaya fisik","Kedua bahaya biologi","Ketiga bahaya kimia"],"ab":null,"why":null},{"t":"Pengertian bahaya fisik","q":"Apa itu bahaya fisik di jajanan?","intro":"Bahaya fisik itu bahaya yang berasal dari benda berbahaya lain yang masuk ke dalam jajanan","list":[],"ab":null,"why":null},{"t":"Bahaya fisik dalam jajanan","q":"Bahaya fisik apa aja sih yang ada di jajanan?","intro":"Ini loh bahaya fisik yang bisa masuk dalam jajanan","list":["Staples","Kerikil","Rambut","Kaca, dan lain sebagainya"],"ab":null,"why":null},{"t":"Pengertian bahaya biologi","q":"Apa itu bahaya biologi di jajanan?","intro":"Bahaya biologi itu bahaya yang berasal dari kuman yang sangat kecil yang masuk ke dalam jajanan kalian. Bahaya ini bisa menyebabkan keracunan loh…","list":[],"ab":null,"why":null},{"t":"Bahaya biologi dalam jajanan","q":"Bahaya biologi apa aja yang ada di jajanan?","intro":"Bahaya biologi itu ada 3 teman teman…","list":["Pertama jamur","Kedua bakteri","Ketiga virus"],"ab":null,"why":null},{"t":"Pengertian bahaya kimia","q":"Apa itu bahaya kimia di jajanan?","intro":"Bahaya kimia itu bahaya yang berasal dari bahan kimia yang masuk ke dalam jajanan kalian teman - teman","list":[],"ab":null,"why":null},{"t":"Bahaya kimia dalam jajanan","q":"Bahaya kimia apa aja yang ada di jajanan?","intro":"Ada banyak loh bahaya kimia dalam jajanan","list":["Pertama formalin","Kedua boraks","Ketiga methanil yellow","Keempat rodhamin B"],"ab":null,"why":null},{"t":"Pengertian formalin","q":"Apa itu formalin?","intro":"Formalin itu bahan berbahaya yang masuk ke dalam makanan sebagai pengawet makanan","list":[],"ab":null,"why":null},{"t":"Ciri-ciri makanan mengandung formalin","q":"Bagaimana ciri-ciri makanan mengandung formalin?","intro":"Ternyata ada 3 ciri-ciri makanan mengandung formalin loh…","list":["Makanan menjadi lebih kenyal","Tidak mudah hancur","Makanan tidak basi lebih dari 3 hari"],"ab":null,"why":null},{"t":"Makanan yang mengandung formalin","q":"Makanan manakah yang mengandung formalin?","intro":"","list":[],"ab":"B","why":"Karena tekstur terlihat lebih kenyal dan tidak mudah hancur"},{"t":"Pengertian methanil yellow","q":"Apa itu Methanil Yellow?","intro":"Methanil yellow itu bahan berbahaya yang masuk ke dalam makanan sebagai pewarna kuning di makanan","list":[],"ab":null,"why":null},{"t":"Ciri-ciri jajanan mengandung methanil yellow","q":"Bagaimana ciri jajanan mengandung methanil yellow?","intro":"Ada 3 ciri jajanan mengandung methanil yellow loh…","list":["Berwarna kuning mencolok","Ada warna yang menggumpal","Ada sedikit rasa pahit di tenggorokan"],"ab":null,"why":null},{"t":"Jajanan yang mengandung methanil yellow","q":"Makanan manakah yang mengandung methanil yellow?","intro":"","list":[],"ab":"A","why":"Karena memiliki warna kuning mencolok dan terdapat warna yang menggumpal"},{"t":"Pengertian rodhamin B","q":"Apa itu Rodhamin B?","intro":"Rodhamin B itu bahan berbahaya yang masuk di dalam jajanan sebagai pewarna merah","list":[],"ab":null,"why":null},{"t":"Ciri jajanan mengandung rodhamin B","q":"Bagaimana ciri jajanan mengandung rodhamin B?","intro":"Ada 4 loh ciri jajanan mengandung rodhamin B","list":["Pertama berwarna merah mencolok","Kedua ada warna yang menggumpal","Ketiga ada sedikit rasa pahit di tenggorokan","Keempat gatal di tenggorokan"],"ab":null,"why":null},{"t":"Jajanan yang mengandung rodhamin B","q":"Jajanan manakah yang mengandung Rodhamin B?","intro":"","list":[],"ab":"A","why":"Karena memiliki warna merah atau pink mencolok dan terdapat warna yang menggumpal"},{"t":"Dampak mengonsumsi jajanan tidak sehat","q":"Apa dampak mengonsumsi makanan tidak sehat?","intro":"Ternyata banyak loh dampak konsumsi jajanan tidak sehat","list":["Pusing","Mual muntah","Diare","Batuk","Kesulitan BAB"],"ab":null,"why":null},{"t":"Tips memilih jajanan sehat","q":"Apa saja tips memilih jajanan sehat?","intro":"Ini loh tips memilih jajanan sehat","list":["Membaca label makanan atau minuman dengan teliti","Memperhatikan warna, rasa, aroma","Membatasi makanan ringan dan makanan mengandung gula"],"ab":null,"why":null}];
+const TOPIK  = [["Pengertian \u0026 Jenis Jajanan",0,1],["Bahaya dalam Jajanan",2,8],["Formalin",9,11],["Methanil Yellow",12,14],["Rodhamin B",15,17],["Dampak \u0026 Tips Jajanan Sehat",18,19]];
+const DEFAULT_NAME = "Nabila";
+
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const getName = () => sessionStorage.getItem('nama') || DEFAULT_NAME;
+
+/* Skala panggung agar pas di layar */
+let scale = 1;
+function fit(){
+  scale = Math.min(innerWidth/1280, innerHeight/720);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+addEventListener('resize', fit); fit();
+
+/* Bilah atas: Kembali · judul · Home */
+function topbarHTML(title, noBack){
+  const long = title.length > 32 ? ' long' : '';
+  return `<button class="btn yellow sm" data-act="back" ${noBack?'style="visibility:hidden"':''}>Kembali</button>
+          <div class="tpill${long}">${esc(title)}</div>
+          <button class="btn yellow sm" data-go="menu">Home</button>`;
+}
+$$('.topbar').forEach(t => t.innerHTML = topbarHTML(t.dataset.title, t.dataset.noback));
+
+/* Router sederhana berbasis hash, jadi tombol Kembali browser ikut bekerja */
+let splashTimer = null;
+function show(id){ $$('.screen').forEach(s => s.classList.toggle('active', s.id === 's-'+id)); }
+function route(){
+  clearTimeout(splashTimer);
+  const [name, arg] = (location.hash.slice(1) || 'splash').split('/');
+  switch(name){
+    case 'splash':
+      show('splash');
+      splashTimer = setTimeout(() => location.replace('#home'), 1600);
+      break;
+    case 'menu':   $('#menuName').textContent = getName(); show('menu'); break;
+    case 'materi': renderMateri(Math.min(Math.max(parseInt(arg||'1',10),1),MATERI.length)-1); show('materi'); break;
+    case 'topik':  renderTopik(); show('topik'); break;
+    case 'kuis':   startKuis(); show('kuis'); break;
+    case 'pilah': startPilah(); show('pilah'); break;
+    case 'hasil':  renderHasil(); show('hasil'); break;
+    case 'home': case 'login': case 'info': case 'intro': case 'game':
+      show(name); if (name==='login') $('#nameInput').focus({preventScroll:true}); break;
+    default: location.replace('#splash');
+  }
+}
+addEventListener('hashchange', route);
+
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go){ location.hash = go.dataset.go; return; }
+  if (e.target.closest('[data-act="back"]')){
+    if (history.length > 1) history.back(); else location.hash = 'menu';
+  }
+});
+
+/* Login */
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#nameInput').value.trim() || 'Teman';
+  sessionStorage.setItem('nama', v);
+  location.hash = 'menu';
+});
+
+/* ---------- Materi ---------- */
+function renderTopik(){
+  $('#topikGrid').innerHTML = TOPIK.map((t,i) => {
+    const x = 60 + (i%3)*400, y = 170 + Math.floor(i/3)*240;
+    const rng = t[1]===t[2] ? `Kartu ${t[1]+1}` : `Kartu ${t[1]+1}–${t[2]+1}`;
+    return `<button class="abs" data-go="materi/${t[1]+1}" style="left:${x}px;top:${y}px;width:360px;height:200px;background:var(--orange);border:6px solid var(--dark);border-radius:40px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 24px">
+      <span style="font:600 18px var(--body);color:var(--yellow)">Topik ${i+1}</span>
+      <span style="font:800 30px/1.1 var(--display)">${esc(t[0])}</span>
+      <span style="font:500 16px var(--body);color:#FFE3CF">${rng}</span></button>`;
+  }).join('');
+}
+
+function renderMateri(i){
+  const d = MATERI[i], last = i === MATERI.length-1;
+  let body;
+  if (d.ab) body = `<h2 class="disp" style="font-size:40px">Poin ${d.ab}</h2><p class="body" style="margin-top:4px">${esc(d.why)}</p>`;
+  else body = (d.intro ? `<p class="body">${esc(d.intro)}</p>` : '') + (d.list.length ? `<ul>${d.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '');
+  const photos = d.ab
+    ? `<div class="ph" style="left:500px;top:60px;width:134px;height:134px;position:absolute">FOTO A</div><div class="ph" style="left:644px;top:60px;width:134px;height:134px;position:absolute">FOTO B</div>`
+    : `<div class="ph" style="left:500px;top:60px;width:278px;height:278px;position:absolute">FOTO
+(menyusul)</div>`;
+  $('#materiBody').innerHTML = `
+    <div class="topbar">${topbarHTML(d.t)}</div>
+    <div class="bubble abs" style="left:40px;top:130px;width:350px;min-height:190px">
+      <h2 class="disp" style="font-size:26px;line-height:34px">Tahukah kamu?</h2>
+      <p style="font:600 20px/28px var(--body);margin-top:6px">${esc(d.q)}</p></div>
+    <div class="ph abs" style="left:80px;top:350px;width:270px;height:290px;border-radius:28px;font-size:18px">KARAKTER
+MASKOT</div>
+    <div class="card abs" style="left:430px;top:130px;width:810px;height:500px">
+      <div class="abs" style="left:36px;top:40px;width:440px">${body}</div>
+      ${photos}
+      <div class="chip-n abs" style="left:500px;top:430px;width:278px">Kartu ${i+1} / ${MATERI.length}</div>
+    </div>
+    <button class="btn yellow sm abs" style="left:40px;top:640px;width:190px" data-go="${i===0?'topik':'materi/'+i}">‹ Sebelumnya</button>
+    <button class="btn yellow sm abs" style="left:1050px;top:640px;width:190px" data-go="${last?'topik':'materi/'+(i+2)}">${last?'Selesai':'Selanjutnya ›'}</button>`;
+  $$('.topbar', $('#materiBody')).forEach(()=>{});
+}
+
+/* ---------- Kuis ---------- */
+let quiz = null;
+const flat = d => d.ab ? '' : (d.intro + (d.list.length ? ' ' + d.list.join(', ') : ''));
+
+function startKuis(){ quiz = { n:0, score:0 }; renderSoal(); }
+
+function renderSoal(){
+  const n = quiz.n, d = MATERI[n];
+  let opts; // {text, ok}
+  if (d.ab){
+    opts = [{text:'Poin A', ok:d.ab==='A'}, {text:'Poin B', ok:d.ab==='B'}];
+  } else {
+    const pool = MATERI.map((m,i)=>i).filter(i => i!==n && !MATERI[i].ab);
+    const wrong = shuffle(pool).slice(0,2).map(i => ({text:flat(MATERI[i]), ok:false}));
+    opts = shuffle([{text:flat(d), ok:true}, ...wrong]);
+  }
+  quiz.opts = opts; quiz.answered = false;
+  const photos = d.ab
+    ? `<div class="ph" style="position:absolute;left:24px;top:16px;width:84px;height:118px;border-radius:16px;font-size:14px">FOTO
+A</div><div class="ph" style="position:absolute;left:114px;top:16px;width:84px;height:118px;border-radius:16px;font-size:14px">FOTO
+B</div>`
+    : `<div class="ph" style="position:absolute;left:24px;top:16px;width:170px;height:118px;border-radius:20px">FOTO
+(menyusul)</div>`;
+  $('#kuisBody').innerHTML = `
+    <div class="topbar">${topbarHTML('Kuis')}</div>
+    <div class="badge" style="left:60px;top:108px">Soal ${n+1} / ${MATERI.length}</div>
+    <div class="badge" id="fb" style="display:none;top:108px"></div>
+    <div class="card abs" style="left:60px;top:166px;width:1160px;height:150px;border-radius:36px">
+      ${photos}
+      <h2 class="disp abs" style="left:230px;top:30px;width:920px;font-size:34px;line-height:46px">${esc(d.q)}</h2></div>
+    ${opts.map((o,k)=>`<button class="opt" data-k="${k}" style="top:${340+k*96}px"><span class="let">${'ABC'[k]}</span><span>${esc(o.text)}</span></button>`).join('')}
+    <div class="why" id="why" style="display:none;top:${340+opts.length*96+4}px"></div>
+    <button class="btn yellow abs" id="nextSoal" style="display:none;right:60px;top:636px;width:210px;height:60px;font-size:24px">${n===MATERI.length-1?'Lihat hasil ›':'Selanjutnya ›'}</button>`;
+  $$('.opt', $('#kuisBody')).forEach(b => b.addEventListener('click', () => jawab(+b.dataset.k)));
+  $('#nextSoal').addEventListener('click', () => {
+    if (quiz.n === MATERI.length-1){ sessionStorage.setItem('skor', quiz.score); location.hash = 'hasil'; }
+    else { quiz.n++; renderSoal(); }
+  });
+}
+
+function jawab(k){
+  if (quiz.answered) return;
+  quiz.answered = true;
+  const d = MATERI[quiz.n], ok = quiz.opts[k].ok;
+  if (ok) quiz.score++;
+  $$('.opt', $('#kuisBody')).forEach((b,i) => {
+    b.disabled = true;
+    if (quiz.opts[i].ok) b.classList.add('ok');
+    else if (i === k) b.classList.add('bad');
+  });
+  const fb = $('#fb');
+  fb.className = 'badge ' + (ok ? 'ok' : 'bad');
+  fb.textContent = ok ? 'BENAR!' : 'BELUM TEPAT';
+  fb.style.display = 'flex'; fb.style.right = '60px';
+  if (d.ab){ const w = $('#why'); w.textContent = `Poin ${d.ab} — ${d.why}`; w.style.display = 'block'; }
+  $('#nextSoal').style.display = 'inline-flex';
+  $('#nextSoal').focus({preventScroll:true});
+}
+
+function renderHasil(){
+  const s = parseInt(sessionStorage.getItem('skor') || '0', 10);
+  $('#hasilName').textContent = getName();
+  $('#hasilScore').textContent = `${s} / ${MATERI.length}`;
+  $('#hasilMsg').textContent = s >= 17 ? 'Luar biasa! Kamu paham jajanan sehat.' : s >= 10 ? 'Bagus! Baca materinya lagi supaya makin paham.' : 'Ayo pelajari materinya lagi, lalu coba kuis sekali lagi.';
+}
+
+/* ---------- Pilah makanan ---------- */
+const PILAH=[['Buah segar',1],['Kerupuk kuning mencolok',0],['Es sirup merah mencolok',0],['Warna alami, tidak mencolok',1],['Tahu kenyal, awet 3 hari lebih',0],['Kemasan dengan label jelas',1],['Jajanan bersih dan tertutup',1],['Kue yang berjamur',0]];
+function startPilah(){
+  const root=$('#pilahBody'); let sel=null, done=0;
+  const zone=(v,t,bg)=>`<div data-z="${v}" style="flex:1;min-height:260px;padding:14px;border-radius:24px;background:${bg};color:#22313f;text-align:center;font:700 26px var(--body);cursor:pointer">${t}<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px"></div></div>`;
+  const card='width:200px;min-height:72px;padding:10px;border:2px solid #d5dee6;border-radius:16px;background:#fff;color:#22313f;font:600 18px var(--body);touch-action:none;cursor:grab';
+  root.innerHTML=`<div class="topbar">${topbarHTML('Makanan sehat & tidak sehat')}</div>
+  <div style="width:min(1100px,94%);margin:110px auto 0">
+   <p id="pMsg" style="text-align:center;font:600 20px var(--body)">Geser kartu ke kotak yang benar (atau ketuk kartu, lalu ketuk kotaknya)</p>
+   <div style="display:flex;gap:30px">${zone(1,'SEHAT','#ddf3d8')}${zone(0,'TIDAK SEHAT','#fde0dc')}</div>
+   <div id="pTray" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px">${PILAH.map((p,i)=>`<button data-i="${i}" style="${card}">${p[0]}</button>`).join('')}</div>
+  </div>`;
+  const msg=$('#pMsg');
+  const pick=c=>{ if(sel) sel.style.outline=''; sel=c; if(c) c.style.outline='4px solid #ff8a3d'; };
+  const put=(c,z)=>{
+    if(String(PILAH[c.dataset.i][1])!==z.dataset.z){ msg.textContent='Belum tepat, coba lagi ya'; return; }
+    pick(null); c.disabled=true; z.lastElementChild.appendChild(c);
+    msg.textContent=++done===PILAH.length?'Hebat! Semua sudah di tempatnya':'Benar!';
+    if(done===PILAH.length){ $('#pTray').innerHTML='<button class="btn">MAIN LAGI</button>'; $('#pTray button').onclick=startPilah; }
+  };
+  root.querySelectorAll('[data-z]').forEach(z=>z.onclick=()=>{ if(sel) put(sel,z); });
+  root.querySelectorAll('[data-i]').forEach(c=>{
+    let x,y,moved;
+    c.onpointerdown=e=>{ x=e.clientX; y=e.clientY; moved=false; c.setPointerCapture(e.pointerId); };
+    c.onpointermove=e=>{ if(!c.hasPointerCapture(e.pointerId)) return; const dx=e.clientX-x, dy=e.clientY-y; if(Math.hypot(dx,dy)>8) moved=true; if(moved){ const k=c.getBoundingClientRect().width/c.offsetWidth||1; c.style.transform=`translate(${dx/k}px,${dy/k}px)`; } };
+    c.onpointerup=e=>{ c.style.transform=''; if(!moved){ pick(c); return; } const z=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('[data-z]')).find(Boolean); if(z) put(c,z); };
+    c.onpointercancel=()=>{ c.style.transform=''; };
+    c.onclick=e=>{ if(e.detail===0) pick(c); e.stopPropagation(); };
+  });
+}
+
+route();
+</script>
+</body>
+</html>
