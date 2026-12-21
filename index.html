@@ -164,17 +164,12 @@ MASKOT</div>
   <!-- 05 Informasi -->
   <section class="screen" id="s-info"><div class="wrap">
     <div class="topbar" data-title="Informasi"></div>
-    <div class="card abs" style="left:140px;top:130px;width:1000px;height:540px;padding:40px">
-      <p style="font:500 22px/34px var(--body)">Aplikasi ini membantu kamu belajar tentang jajanan sehat dan bahaya pangan lewat 20 pasang kartu pertanyaan dan jawaban.</p>
-      <p style="font:500 22px/34px var(--body);margin-top:34px">Yang akan kamu pelajari:</p>
-      <ul style="list-style:none;font:500 22px/34px var(--body)">
-        <li>•&nbsp; Pengertian dan jenis-jenis jajanan</li>
-        <li>•&nbsp; Bahaya fisik, biologi, dan kimia dalam jajanan</li>
-        <li>•&nbsp; Mengenal formalin, methanil yellow, dan rodhamin B</li>
-        <li>•&nbsp; Dampak jajanan tidak sehat dan tips memilih jajanan sehat</li>
-      </ul>
-      <p style="font:500 22px/34px var(--body);margin-top:34px">Selamat belajar!</p>
-      <p class="abs" style="left:40px;bottom:28px;font:400 15px var(--body);color:var(--grey)">Gambar pada soal perbandingan A/B akan dilengkapi kemudian.</p>
+    <div class="card abs" style="left:140px;top:120px;width:1000px;height:570px;padding:28px 40px;overflow:auto;font:500 20px/30px var(--body)">
+      <p><b>Materi Pembelajaran:</b> Edukasi Gizi</p>
+      <p><b>Materi:</b> Memilih Makanan Jajanan</p>
+      <p style="margin-top:14px"><b>Capaian Pembelajaran:</b><br>Siswa mampu memahami pentingnya memilih makanan jajanan yang sehat dan aman untuk dikonsumsi.</p>
+      <p style="margin-top:14px"><b>Tujuan Pembelajaran:</b><br>Siswa dapat:</p>
+      <ol style="padding-left:28px"><li>Mengetahui jenis-jenis makanan jajanan.</li><li>Mengidentifikasi ciri-ciri makanan jajanan yang sehat dan aman.</li><li>Mengidentifikasi kandungan gizi dalam makanan jajanan.</li><li>Membedakan makanan jajanan yang sehat dan tidak sehat.</li><li>Mengetahui cara memilih makanan jajanan yang sehat dan aman.</li></ol>
     </div>
   </div></section>
 
@@ -208,7 +203,7 @@ MASKOT</div>
     </button>
     <button class="menu-card" style="left:650px;top:190px;width:380px;height:400px" data-go="pilah">
       <div class="ph" style="width:200px;height:200px;border-radius:28px">IKON</div>
-      <span class="btn" style="width:340px;font-size:26px">PILAH MAKANAN</span>
+      <span class="btn" style="width:340px;font-size:26px">DRAG &amp; DROP</span>
       <span style="font:500 16px var(--body);width:320px;text-align:center;margin-top:-8px">Pilah jajanan sehat dan tidak sehat</span>
     </button>
   </div></section>
@@ -412,14 +407,14 @@ function renderHasil(){
 }
 
 /* ---------- Pilah makanan ---------- */
-const PILAH=[['Buah segar',1],['Kerupuk kuning mencolok',0],['Es sirup merah mencolok',0],['Warna alami, tidak mencolok',1],['Tahu kenyal, awet 3 hari lebih',0],['Kemasan dengan label jelas',1],['Jajanan bersih dan tertutup',1],['Kue yang berjamur',0]];
+const PILAH=[['<span style="display:block;font-size:44px;line-height:1.2">🍎</span>Buah segar',1],['<span style="display:block;font-size:44px;line-height:1.2">🍘</span>Kerupuk kuning mencolok',0],['<span style="display:block;font-size:44px;line-height:1.2">🍧</span>Es sirup merah mencolok',0],['<span style="display:block;font-size:44px;line-height:1.2">🥗</span>Warna alami, tidak mencolok',1],['<span style="display:block;font-size:44px;line-height:1.2">🧈</span>Tahu kenyal, awet 3 hari lebih',0],['<span style="display:block;font-size:44px;line-height:1.2">🏷️</span>Kemasan dengan label jelas',1],['<span style="display:block;font-size:44px;line-height:1.2">🍱</span>Jajanan bersih dan tertutup',1],['<span style="display:block;font-size:44px;line-height:1.2">🦠</span>Kue yang berjamur',0]];
 function startPilah(){
   const root=$('#pilahBody'); let sel=null, done=0;
   const zone=(v,t,bg)=>`<div data-z="${v}" style="flex:1;min-height:260px;padding:14px;border-radius:24px;background:${bg};color:#22313f;text-align:center;font:700 26px var(--body);cursor:pointer">${t}<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px"></div></div>`;
   const card='width:200px;min-height:72px;padding:10px;border:2px solid #d5dee6;border-radius:16px;background:#fff;color:#22313f;font:600 18px var(--body);touch-action:none;cursor:grab';
-  root.innerHTML=`<div class="topbar">${topbarHTML('Makanan sehat & tidak sehat')}</div>
+  root.innerHTML=`<div class="topbar">${topbarHTML('Drag & Drop')}</div>
   <div style="width:min(1100px,94%);margin:110px auto 0">
-   <p id="pMsg" style="text-align:center;font:600 20px var(--body)">Geser kartu ke kotak yang benar (atau ketuk kartu, lalu ketuk kotaknya)</p>
+   <p id="pMsg" style="text-align:center;font:600 20px var(--body)">Geser kartu ke kotak yang benar</p>
    <div style="display:flex;gap:30px">${zone(1,'SEHAT','#ddf3d8')}${zone(0,'TIDAK SEHAT','#fde0dc')}</div>
    <div id="pTray" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px">${PILAH.map((p,i)=>`<button data-i="${i}" style="${card}">${p[0]}</button>`).join('')}</div>
   </div>`;
@@ -436,9 +431,9 @@ function startPilah(){
     let x,y,moved;
     c.onpointerdown=e=>{ x=e.clientX; y=e.clientY; moved=false; c.setPointerCapture(e.pointerId); };
     c.onpointermove=e=>{ if(!c.hasPointerCapture(e.pointerId)) return; const dx=e.clientX-x, dy=e.clientY-y; if(Math.hypot(dx,dy)>8) moved=true; if(moved){ const k=c.getBoundingClientRect().width/c.offsetWidth||1; c.style.transform=`translate(${dx/k}px,${dy/k}px)`; } };
-    c.onpointerup=e=>{ c.style.transform=''; if(!moved){ pick(c); return; } const z=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('[data-z]')).find(Boolean); if(z) put(c,z); };
+    c.onpointerup=e=>{ c.style.transform=''; if(!moved) return; const z=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('[data-z]')).find(Boolean); if(z) put(c,z); };
     c.onpointercancel=()=>{ c.style.transform=''; };
-    c.onclick=e=>{ if(e.detail===0) pick(c); e.stopPropagation(); };
+    c.onclick=e=>{ if(e.detail===0) pick(c); else pick(null); e.stopPropagation(); };
   });
 }
 
